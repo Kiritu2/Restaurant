@@ -1,8 +1,34 @@
 <script setup>
 import{useMenuStore} from'../stores/menu'
+import {ref} from 'vue'
+
 const menuStore = useMenuStore()
 const menuItem = menuStore.selectedMenuItem
+const quantity=ref(null)
     
+function order(){
+    let existingOrder = JSON.parse(
+        localStorage.getItem("order")
+    )
+    if (existingOrder==null){
+        existingOrder=[]
+    }
+    let currentOrder ={
+        menuItem: menuItem,
+        quantity: quantity.value,
+        paymentStatus: false,
+        user: JSON.parse(localStorage.getItem( "signUpData"))
+    }
+    existingOrder.push(currentOrder)
+    try{
+         localStorage.setItem ("order",
+         JSON.stringify(existingOrder))
+         } catch (err) {
+        console.error('order process failed', err)
+    }
+
+    }
+
         
     
 
@@ -27,6 +53,7 @@ const menuItem = menuStore.selectedMenuItem
                     <v-col md="2">Quantity</v-col>
                     <v-col md="4">
                         <v-number-input
+                        v-model="quantity"
                           control-variant="split"
                           density="compact"
                           :min="1"
@@ -38,7 +65,7 @@ const menuItem = menuStore.selectedMenuItem
                     <!-- Quantity <v-text-field></v-text-field> -->
                 </v-card-text>
                     <v-card-actions>
-                        <v-btn color="#E1F5FE" variant="elevated">Order</v-btn>
+                        <v-btn color="#E1F5FE" variant="elevated" @click="order">Order</v-btn>
                     </v-card-actions>
                 </v-card>
 
